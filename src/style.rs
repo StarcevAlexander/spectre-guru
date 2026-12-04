@@ -1,24 +1,42 @@
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// The 16 ANSI colors.
 pub enum Color {
+    /// Standard black.
     Black,
+    /// Standard red.
     Red,
+    /// Standard green.
     Green,
+    /// Standard yellow.
     Yellow,
+    /// Standard blue.
     Blue,
+    /// Standard magenta.
     Magenta,
+    /// Standard cyan.
     Cyan,
+    /// Standard white.
     White,
+    /// Bright black (gray).
     BrightBlack,
+    /// Bright red.
     BrightRed,
+    /// Bright green.
     BrightGreen,
+    /// Bright yellow.
     BrightYellow,
+    /// Bright blue.
     BrightBlue,
+    /// Bright magenta.
     BrightMagenta,
+    /// Bright cyan.
     BrightCyan,
+    /// Bright white.
     BrightWhite,
 }
 
 impl Color {
+    /// The SGR parameter for the color.
     pub fn ansi_code(self) -> &'static str {
         match self {
             Color::Black => "30",
@@ -41,63 +59,82 @@ impl Color {
     }
 }
 
+/// Foreground/background colors plus text attributes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct Style {
+    /// The foreground color.
     pub fg: Option<Color>,
+    /// The background color.
     pub bg: Option<Color>,
+    /// Bold weight.
     pub bold: bool,
+    /// Dimmed intensity.
     pub dim: bool,
+    /// Italic face.
     pub italic: bool,
+    /// Underlined.
     pub underline: bool,
+    /// Struck through.
     pub strikethrough: bool,
+    /// Swapped colors.
     pub reverse: bool,
 }
 
 impl Style {
+    /// A plain style.
     pub fn new() -> Self {
         Self::default()
     }
 
+    /// Sets the foreground.
     pub fn fg(mut self, color: Color) -> Self {
         self.fg = Some(color);
         self
     }
 
+    /// Sets the background.
     pub fn bg(mut self, color: Color) -> Self {
         self.bg = Some(color);
         self
     }
 
+    /// Enables bold.
     pub fn bold(mut self) -> Self {
         self.bold = true;
         self
     }
 
+    /// Enables dim.
     pub fn dim(mut self) -> Self {
         self.dim = true;
         self
     }
 
+    /// Enables italic.
     pub fn italic(mut self) -> Self {
         self.italic = true;
         self
     }
 
+    /// Enables underline.
     pub fn underline(mut self) -> Self {
         self.underline = true;
         self
     }
 
+    /// Enables strikethrough.
     pub fn strikethrough(mut self) -> Self {
         self.strikethrough = true;
         self
     }
 
+    /// Enables reverse video.
     pub fn reverse(mut self) -> Self {
         self.reverse = true;
         self
     }
 
+    /// The opening escape sequence.
     pub fn ansi_prefix(&self) -> String {
         let mut codes: Vec<String> = Vec::new();
         if self.bold {
@@ -136,6 +173,7 @@ impl Style {
         }
     }
 
+    /// Wraps text in the style.
     pub fn paint(&self, text: &str) -> String {
         let prefix = self.ansi_prefix();
         if prefix.is_empty() {
@@ -144,10 +182,12 @@ impl Style {
         format!("{prefix}\u{1b}[0m{text}")
     }
 
+    /// Whether nothing is set.
     pub fn is_plain(&self) -> bool {
         *self == Self::default()
     }
 
+    /// Overlays another style on top of this one.
     pub fn merge(mut self, addition: Style) -> Self {
         if addition.fg.is_some() {
             self.fg = addition.fg;

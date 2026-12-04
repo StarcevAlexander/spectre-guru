@@ -1,14 +1,19 @@
 use crate::markup;
 use crate::style::Style;
 
+/// One node of the tree.
 #[derive(Debug, Clone)]
 pub struct TreeNode {
+    /// The node text.
     pub label: String,
+    /// The node style.
     pub style: Style,
+    /// The child nodes.
     pub children: Vec<TreeNode>,
 }
 
 impl TreeNode {
+    /// A plain node.
     pub fn new(label: impl Into<String>) -> Self {
         Self {
             label: label.into(),
@@ -17,6 +22,7 @@ impl TreeNode {
         }
     }
 
+    /// A styled node.
     pub fn styled(label: impl Into<String>, style: Style) -> Self {
         Self {
             label: label.into(),
@@ -25,6 +31,7 @@ impl TreeNode {
         }
     }
 
+    /// Appends a child.
     pub fn child(mut self, node: TreeNode) -> Self {
         self.children.push(node);
         self
@@ -32,12 +39,16 @@ impl TreeNode {
 }
 
 #[derive(Debug, Clone)]
+/// A rooted tree with guide lines.
 pub struct Tree {
+    /// The root node.
     pub root: TreeNode,
+    /// The guide-line style.
     pub guide_style: Style,
 }
 
 impl Tree {
+    /// A tree from a root node.
     pub fn new(root: TreeNode) -> Self {
         Self {
             root,
@@ -45,11 +56,13 @@ impl Tree {
         }
     }
 
+    /// Sets the guide-line style.
     pub fn guides(mut self, style: Style) -> Self {
         self.guide_style = style;
         self
     }
 
+    /// Renders the tree with connectors.
     pub fn render(&self) -> String {
         let mut lines = vec![self.root.style.paint(&markup::plain_text(&self.root.label))];
         for (index, child) in self.root.children.iter().enumerate() {

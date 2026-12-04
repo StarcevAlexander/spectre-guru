@@ -2,47 +2,66 @@ use crate::markup;
 use crate::style::Style;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// Cell alignment inside a column.
 pub enum ColumnAlignment {
+    /// Flush left.
     Left,
+    /// Centered.
     Center,
+    /// Flush right.
     Right,
 }
 
+/// One table column.
 #[derive(Debug, Clone)]
 pub struct Column {
+    /// The header text.
     pub header: String,
+    /// The cell alignment.
     pub alignment: ColumnAlignment,
+    /// The fixed width, if set.
     pub width: Option<usize>,
 }
 
+/// One table row of cells.
 #[derive(Debug, Clone)]
 pub struct Row {
+    /// The cell texts.
     pub cells: Vec<String>,
 }
 
+/// A bordered table with aligned columns.
 #[derive(Debug, Clone, Default)]
 pub struct Table {
+    /// The table title.
     pub title: Option<String>,
+    /// The border style.
     pub border_style: Style,
+    /// The column definitions.
     pub columns: Vec<Column>,
+    /// The data rows.
     pub rows: Vec<Row>,
 }
 
 impl Table {
+    /// An empty table.
     pub fn new() -> Self {
         Self::default()
     }
 
+    /// Sets the title.
     pub fn title(mut self, title: impl Into<String>) -> Self {
         self.title = Some(title.into());
         self
     }
 
+    /// Sets the border style.
     pub fn border(mut self, style: Style) -> Self {
         self.border_style = style;
         self
     }
 
+    /// Adds a left-aligned column.
     pub fn column(mut self, header: impl Into<String>) -> Self {
         self.columns.push(Column {
             header: header.into(),
@@ -52,6 +71,7 @@ impl Table {
         self
     }
 
+    /// Adds a right-aligned column.
     pub fn right_column(mut self, header: impl Into<String>) -> Self {
         self.columns.push(Column {
             header: header.into(),
@@ -61,6 +81,7 @@ impl Table {
         self
     }
 
+    /// Adds a centered column.
     pub fn centered_column(mut self, header: impl Into<String>) -> Self {
         self.columns.push(Column {
             header: header.into(),
@@ -70,6 +91,7 @@ impl Table {
         self
     }
 
+    /// Adds a data row.
     pub fn row<I: IntoIterator<Item = impl Into<String>>>(mut self, cells: I) -> Self {
         self.rows.push(Row {
             cells: cells.into_iter().map(Into::into).collect(),
@@ -104,6 +126,7 @@ impl Table {
             .collect()
     }
 
+    /// Renders the table with borders and alignment.
     pub fn render(&self, _width: usize) -> String {
         if self.columns.is_empty() {
             return String::new();

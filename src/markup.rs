@@ -1,11 +1,15 @@
 use crate::style::{Color, Style};
 
 #[derive(Debug, Clone, PartialEq)]
+/// A parsed piece of markup.
 pub enum MarkupSegment {
+    /// Plain text.
     Text(String),
+    /// Text with an applied style.
     Styled(String, Style),
 }
 
+/// Parses square-bracket style markup into segments.
 pub fn parse_markup(input: &str) -> Vec<MarkupSegment> {
     let mut segments = Vec::new();
     let mut plain = String::new();
@@ -114,6 +118,7 @@ fn apply_flag(style: Style, flag: &str) -> Style {
     }
 }
 
+/// Strips markup, leaving plain text.
 pub fn plain_text(input: &str) -> String {
     parse_markup(input)
         .iter()
@@ -124,6 +129,7 @@ pub fn plain_text(input: &str) -> String {
         .collect()
 }
 
+/// Renders markup into an ANSI string.
 pub fn render(input: &str) -> String {
     parse_markup(input)
         .iter()
